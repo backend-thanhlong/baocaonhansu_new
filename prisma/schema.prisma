@@ -1,0 +1,214 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  FACILITY
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum PersonnelStatus {
+  ACTIVE
+  RESIGNED
+}
+
+enum FacilityStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum FacilityClosureStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ReportDraftType {
+  PERSONNEL_CREATE
+  PERSONNEL_RESIGNATION
+  PERSONNEL_CERT_UPDATE
+  FACILITY_CLOSURE
+}
+
+enum ReportDraftStatus {
+  DRAFT
+  SUBMITTED
+}
+
+model User {
+  id        String    @id @default(cuid())
+  username  String    @unique
+  password  String
+  role      Role      @default(FACILITY)
+  facility  Facility?
+  notifications Notification[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Facility {
+  id                String      @id @default(cuid())
+  userId            String      @unique
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessName      String
+  businessType      String
+  businessAddress   String
+  businessScope     String
+  licenseNumber     String      @unique
+  licenseDate       DateTime
+  licensePlace      String
+  managerName       String
+  managerCertNumber String
+  managerCertDate   DateTime
+  managerCertPlace  String
+  status            FacilityStatus @default(ACTIVE)
+  personnels        Personnel[]
+  closureReports    FacilityClosureReport[]
+  reportDrafts       ReportDraft[]
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+}
+
+model Personnel {
+  id                String             @id @default(cuid())
+  facilityId        String
+  facility          Facility           @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  fullName          String
+  gender            Gender
+  dateOfBirth       DateTime
+  idCardNumber      String             @unique
+  educationLevel    String
+  graduationDate    DateTime
+  graduationPlace   String
+  employmentDate    DateTime
+  hasTraining       Boolean            @default(false)
+  trainingDate      DateTime?
+  trainingPlace     String?
+  hasPracticeCert   Boolean            @default(false)
+  practiceCertNumber String?
+  practiceCertDate   DateTime?
+  practiceCertPlace  String?
+  status            PersonnelStatus    @default(ACTIVE)
+  attachments       String?            // JSON string for MinIO object names
+  contractFile      String?
+  diplomaFile       String?
+  healthCheckFile   String?
+  resignationRecord ResignationRecord?
+  changeLogs        PersonnelChangeLog[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+}
+
+model ResignationRecord {
+  id              String    @id @default(cuid())
+  personnelId     String    @unique
+  personnel       Personnel @relation(fields: [personnelId], references: [id], onDelete: Cascade)
+  resignationDate DateTime
+  reason          String
+  reportedAt      DateTime  @default(now())
+  reportedBy      String    // userId of the reporter
+}
+
+model FacilityClosureReport {
+  id             String                @id @default(cuid())
+  facilityId     String
+  facility       Facility              @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  closureDate    DateTime
+  reason         String
+  documentNumber String?
+  attachmentUrl  String?               // MinIO object name
+  status         FacilityClosureStatus @default(PENDING)
+  reportedBy     String                // userId of the facility account that submitted the report
+  reviewedBy     String?
+  reviewedAt     DateTime?
+  reviewNote     String?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@index([facilityId, status])
+  @@index([status, createdAt])
+}
+
+model ReportDraft {
+  id          String            @id @default(cuid())
+  facilityId  String
+  facility    Facility          @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  createdBy   String
+  type        ReportDraftType
+  status      ReportDraftStatus @default(DRAFT)
+  payload     Json
+  attachments Json?
+  submittedAt DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([facilityId, status, type])
+  @@index([status, updatedAt])
+}
+
+model PersonnelChangeLog {
+  id                    String    @id @default(cuid())
+  personnelId           String
+  personnel             Personnel @relation(fields: [personnelId], references: [id], onDelete: Cascade)
+  changeType            String    // "CCHN" | "CME" | "BOTH"
+
+  // Old values
+  oldHasPracticeCert    Boolean?
+  oldPracticeCertNumber String?
+  oldPracticeCertDate   DateTime?
+  oldPracticeCertPlace  String?
+  oldHasTraining        Boolean?
+  oldTrainingDate       DateTime?
+  oldTrainingPlace      String?
+
+  // New values
+  newHasPracticeCert    Boolean?
+  newPracticeCertNumber String?
+  newPracticeCertDate   DateTime?
+  newPracticeCertPlace  String?
+  newHasTraining        Boolean?
+  newTrainingDate       DateTime?
+  newTrainingPlace      String?
+
+  // Proof file (required)
+  proofFile             String    // MinIO object name
+
+  // Metadata for fast display
+  changedBy             String    // userId
+  facilityName          String
+  personnelName         String
+  createdAt             DateTime  @default(now())
+}
+
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  message   String
+  href      String?
+  severity  String    @default("INFO")
+  readAt    DateTime?
+  metadata  Json?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt, createdAt])
+  @@index([userId, createdAt])
+}

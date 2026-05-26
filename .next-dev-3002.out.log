@@ -1,0 +1,21 @@
+
+> baocaonhansu@0.1.0 dev
+> next dev -p 3002
+
+▲ Next.js 16.2.2 (Turbopack)
+- Local:         http://localhost:3002
+- Network:       http://192.168.2.85:3002
+- Environments: .env
+✓ Ready in 470ms
+
+ GET /facility/personnel/print?status=ACTIVE 307 in 1271ms (next.js: 976ms, application-code: 294ms)
+ GET / 200 in 849ms (next.js: 406ms, application-code: 443ms)
+ GET /login 200 in 215ms (next.js: 165ms, application-code: 50ms)
+ POST /login 303 in 322ms (next.js: 5ms, application-code: 317ms)
+  └─ ƒ loginAction({}) in 297ms actions/auth.ts
+✓ Compiled in 341ms
+ GET /account/change-password 307 in 916ms (next.js: 739ms, application-code: 177ms)
+✓ Compiled in 180ms
+✓ Compiled in 242ms
+✓ Compiled in 148ms
+✓ Compiled in 122ms

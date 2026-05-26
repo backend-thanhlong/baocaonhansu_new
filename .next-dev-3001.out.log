@@ -1,0 +1,13 @@
+
+> baocaonhansu@0.1.0 dev
+> next dev --port 3001
+
+▲ Next.js 16.2.2 (Turbopack)
+- Local:         http://localhost:3001
+- Network:       http://192.168.2.85:3001
+- Environments: .env
+✓ Ready in 675ms
+
+ GET /admin 307 in 666ms (next.js: 327ms, application-code: 340ms)
+ GET /login 200 in 280ms (next.js: 126ms, application-code: 154ms)
+✓ Compiled in 3s

@@ -1,0 +1,12 @@
+⨯ Error: Unauthorized
+    at getFacilityPersonnelPrintReport (actions\personnel.ts:55:11)
+    at async FacilityPersonnelPrintPage (app\(print)\facility\personnel\print\page.tsx:34:18)
+  53 |   const session = await auth();
+  54 |   if (!session?.user || session.user.role !== "FACILITY" || !session.user.facilityId) {
+> 55 |     throw new Error("Unauthorized");
+     |           ^
+  56 |   }
+  57 |
+  58 |   const facility = await db.facility.findUnique({ {
+  digest: '979990609'
+}

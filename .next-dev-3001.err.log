@@ -1,0 +1,12 @@
+⨯ Error: Unauthorized
+    at getAdminDashboardStats (actions\dashboard.ts:8:45)
+    at async AdminDashboard (app\(dashboard)\admin\page.tsx:11:17)
+   6 | ...xport async function getAdminDashboardStats() {
+   7 | ... const session = await auth();
+>  8 | ... if (session?.user.role !== "ADMIN") throw new Error("Unauthorized");
+     |                                               ^
+   9 | ...
+  10 | ... const [totalFacilities, activePersonnel, resignedPersonnel, recentFacilities] = await ...
+  11 | ...   db.facility.count(), {
+  digest: '1850498268'
+}
